@@ -1,7 +1,7 @@
 from django.db.models import Q
 from django.http import HttpResponse
 # 引入redirect用于重定向地址
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 
 from comment.models import Comment
 # 引入刚才定义的ArticleForm表单类
@@ -53,12 +53,12 @@ def article_list(request):
 # 文章详情
 def article_detail(request, id):
     # 取出相应的文章
-    article = Article.objects.get(id=id)
+    article = get_object_or_404(Article, id=id)
     # 浏览量 +1
     article.total_views += 1
     article.save(update_fields=['total_views'])
     # 取出文章评论
-    comments = Comment.objects.filter(article=id)
+    comments = Comment.objects.filter(article=article)
     # 需要传递给模板的对象
     context = {'article': article, 'comments': comments}
     # 载入模板，并返回context对象
